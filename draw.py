@@ -116,7 +116,8 @@ def draw_tag(d, x, y, tag, font):
 # All facts from news-image-20261126-research.md. Nothing added.
 
 MASTHEAD = "THE WORLD TODAY"
-MAST_DATE = "THURSDAY 26 NOVEMBER 2026  ·  38 STORIES  ·  10 REGIONS"
+MAST_DATE = "THURSDAY 26 NOVEMBER 2026"
+MAST_META = "38 STORIES  ·  10 REGIONS"
 
 REGIONS = [  # (label, count) — sums to 38
     ("EUROPE", 8), ("MIDEAST", 5), ("LATIN AM.", 5), ("AFRICA", 4),
@@ -314,21 +315,21 @@ LANDMASSES = [
 
 # ---------------------------------------------------------------- layout
 # Vertical budget (1024 total, 10px margins):
-MAST_Y = 10            # masthead block y10-74
-MAST_H = 64
-REGION_Y = 76          # region bar y76-94
+MAST_Y = 10            # masthead block y10-88 (date is the hero: 48px)
+MAST_H = 78
+REGION_Y = 90          # region bar y90-108
 REGION_H = 18
-UTC_Y = 96             # UTC strip y96-120
+UTC_Y = 110            # UTC strip y110-134
 UTC_H = 24
-NUM_Y = 122            # numbers strip y122-202
+NUM_Y = 136            # numbers strip y136-216
 NUM_H = 80
-LEAD_Y = 204           # leads + map y204-382
+LEAD_Y = 218           # leads + map y218-396
 LEAD_H = 178
-CARD_Y = 384           # cards y384-684 (2 rows x 146 + gap)
+CARD_Y = 398           # cards y398-698 (2 rows x 146 + gap)
 CARD_H = 146
 CARD_GAP = 8
-BRIEF_HEAD_Y = 686     # briefs header y686-702
-BRIEF_Y = 702          # briefs y702-898 (14px leading)
+BRIEF_HEAD_Y = 700     # briefs header y700-716
+BRIEF_Y = 716          # briefs y716-898 (13px leading)
 BRIEF_H = 196
 DC_Y = 900             # DATE CHECK y900-988
 DC_H = 88
@@ -409,13 +410,19 @@ def draw_pins(d, x, y, w, h, items):
 
 # ---------------------------------------------------------------- top
 def draw_masthead(d):
-    f = playfair(48)
+    # Date is the hero (48px bold gold); title is secondary (22px).
+    f = playfair(22)
     adv = tw(MASTHEAD, f)
     assert adv <= CW, f"masthead {adv:.0f} > {CW}"
     d.text((MX + (CW - adv) / 2, MAST_Y), MASTHEAD, font=f, fill=INK)
-    fd = sans_b(13)
-    d.text((MX + (CW - tw(MAST_DATE, fd)) / 2, MAST_Y + 50),
-           MAST_DATE, font=fd, fill=GOLD)
+    fm = sans_b(13)
+    d.text((MX + CW - tw(MAST_META, fm), MAST_Y + 3),
+           MAST_META, font=fm, fill=GOLD)
+    fd = sans_b(48)
+    dadv = tw(MAST_DATE, fd)
+    assert dadv <= CW, f"date {dadv:.0f} > {CW}"
+    d.text((MX + (CW - dadv) / 2, MAST_Y + 24), MAST_DATE, font=fd,
+           fill=GOLD)
     d.line([(MX, MAST_Y + MAST_H - 2), (MX + CW - 1, MAST_Y + MAST_H - 2)],
            fill=RULE, width=2)
 
@@ -748,7 +755,7 @@ def draw_briefs(d):
             avail = col_w - int(tw(f"{num} ", fnum)) - int(tw(tag, ftag)) - 8
             lines = wrap(text, ftx, avail)
             assert len(lines) <= 2, f"brief {num} needs {len(lines)} lines"
-            total += 14 * len(lines)
+            total += 13 * len(lines)
         return total
     hl, hr = col_height(left), col_height(right)
     assert max(hl, hr) <= BRIEF_H, f"briefs need {max(hl, hr)} > {BRIEF_H}"
@@ -761,10 +768,10 @@ def draw_briefs(d):
             d.text((x0, y), f"{num} ", font=fnum, fill=GOLD)
             tx = x0 + tw(f"{num} ", fnum)
             for i, ln in enumerate(lines):
-                d.text((tx, y + 14 * i), ln, font=ftx, fill=INK)
+                d.text((tx, y + 13 * i), ln, font=ftx, fill=INK)
             d.text((x0 + col_w - tw(tag, ftag), y), tag, font=ftag,
                    fill=tag_fill(tag))
-            y += 14 * len(lines)
+            y += 13 * len(lines)
 
 
 # ---------------------------------------------------------------- DATE CHECK
